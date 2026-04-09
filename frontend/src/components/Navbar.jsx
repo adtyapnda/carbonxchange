@@ -32,6 +32,8 @@ export default function Navbar() {
           {[
             { to: '/', label: 'Marketplace' },
             { to: '/verify', label: 'Verification' },
+            { to: '/monitor', label: 'Monitor' },
+            { to: '/list', label: 'List Credits' },
             { to: '/cart', label: 'Cart' },
           ].map((link) => (
             <Link key={link.to} to={link.to} style={{

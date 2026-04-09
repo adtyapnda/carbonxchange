@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Globe from './Globe';
 import SatelliteMap from './SatelliteMap';
 
 const C = {
@@ -112,54 +113,60 @@ export default function VerificationLoader({ projectData }) {
         </div>
 
         <div style={{ width: '300px', flexShrink: 0 }}>
-          {lat && lng ? (
-            <div>
-              <SatelliteMap latitude={lat} longitude={lng} zoom={10} height={200} label="Project Location" />
-              <div style={{ marginTop: '8px', padding: '12px', backgroundColor: C.card, borderRadius: '6px', border: `1px solid ${C.border}` }}>
-                <div style={{ fontSize: '10px', color: C.textTer, marginBottom: '6px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                  Geospatial Scan
+          <div style={{
+            backgroundColor: '#0c1220', borderRadius: '8px', padding: '12px',
+            border: '1px solid rgba(5,150,105,0.15)',
+          }}>
+            {lat && lng ? (
+              <Globe latitude={parseFloat(lat)} longitude={parseFloat(lng)} size={276} />
+            ) : (
+              <div style={{
+                height: '276px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                color: 'rgba(255,255,255,0.3)', fontSize: '12px',
+              }}>
+                No coordinates provided
+              </div>
+            )}
+            {lat && lng && (
+              <div style={{
+                textAlign: 'center', marginTop: '8px', padding: '8px',
+                borderTop: '1px solid rgba(5,150,105,0.1)',
+              }}>
+                <div style={{ fontSize: '10px', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: 600 }}>
+                  Scanning Target
                 </div>
-                <div style={{ fontSize: '12px', color: C.textSec, lineHeight: 1.5 }}>
-                  Scanning land use at <span style={{ fontFamily: 'monospace', fontSize: '11px', color: C.text }}>
-                    {lat.toFixed(4)}N, {lng.toFixed(4)}E
-                  </span> via OpenStreetMap Overpass API + Google Earth Engine Sentinel-2.
+                <div style={{ fontSize: '13px', color: '#34d399', fontFamily: 'monospace', marginTop: '4px' }}>
+                  {parseFloat(lat).toFixed(4)}N, {parseFloat(lng).toFixed(4)}E
                 </div>
               </div>
-            </div>
-          ) : (
-            <div style={{
-              height: '260px', backgroundColor: C.navy, borderRadius: '6px',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: 'rgba(255,255,255,0.3)', fontSize: '12px',
-            }}>
-              No coordinates provided
-            </div>
-          )}
+            )}
+          </div>
 
           <div style={{ marginTop: '10px', padding: '12px', backgroundColor: C.card, borderRadius: '6px', border: `1px solid ${C.border}` }}>
             <div style={{ fontSize: '10px', color: C.textTer, marginBottom: '8px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-              Data Sources
+              Live Data Sources
             </div>
             {[
-              'Verra VCS Registry',
-              'Gold Standard Registry',
-              'DuckDuckGo Search',
-              'Google News RSS',
-              'OpenStreetMap Nominatim',
-              'OSM Overpass API',
-              'Google Earth Engine',
-              'Sentinel-2 (ESA)',
+              { name: 'Verra VCS Registry', loc: 'Washington DC' },
+              { name: 'Gold Standard', loc: 'Geneva' },
+              { name: 'DuckDuckGo Search', loc: 'Pennsylvania' },
+              { name: 'Google News RSS', loc: 'California' },
+              { name: 'OpenStreetMap', loc: 'Global CDN' },
+              { name: 'Google Earth Engine', loc: 'San Francisco' },
+              { name: 'Sentinel-2 (ESA)', loc: 'Darmstadt' },
             ].map((src, i) => (
-              <div key={src} style={{
+              <div key={src.name} style={{
                 display: 'flex', alignItems: 'center', gap: '8px',
-                fontSize: '11px', color: C.textSec, padding: '2px 0', fontFamily: 'monospace',
+                fontSize: '11px', padding: '3px 0',
               }}>
                 <span style={{
-                  width: '5px', height: '5px', borderRadius: '50%',
-                  backgroundColor: i <= activeLayer * 1.6 ? C.accent : C.border,
-                  transition: 'background-color 0.3s',
+                  width: '6px', height: '6px', borderRadius: '50%',
+                  backgroundColor: i <= activeLayer * 1.4 ? C.accent : C.border,
+                  transition: 'background-color 0.5s',
+                  boxShadow: i <= activeLayer * 1.4 ? '0 0 4px rgba(5,150,105,0.4)' : 'none',
                 }} />
-                {src}
+                <span style={{ color: C.textSec, fontFamily: 'monospace' }}>{src.name}</span>
+                <span style={{ fontSize: '9px', color: C.textTer, marginLeft: 'auto' }}>{src.loc}</span>
               </div>
             ))}
           </div>

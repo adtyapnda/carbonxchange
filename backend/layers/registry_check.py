@@ -89,8 +89,19 @@ async def check_verra(project_name: str, registry_id: str | None, claimed_credit
                         if is_inactive:
                             red_flags.append(f"Project status is '{status}' — project may no longer be active")
 
+                        registry_name_returned = best_match.get("resourceName", "")
+                        registry_proponent = best_match.get("proponent", "")
                         country = best_match.get("country", "N/A")
                         methodology = best_match.get("protocols", "N/A")
+
+                        if project_name and registry_name_returned:
+                            name_words = set(project_name.lower().split())
+                            reg_words = set(registry_name_returned.lower().split())
+                            overlap = name_words & reg_words
+                            if len(overlap) < 2 and project_name.lower() not in registry_name_returned.lower():
+                                red_flags.append(
+                                    f"Name mismatch: submitted '{project_name}' but registry shows '{registry_name_returned}'"
+                                )
                         details_parts.append(
                             f"Found on Verra VCS: {best_match.get('resourceName', 'N/A')} "
                             f"(ID: {best_match.get('resourceIdentifier', 'N/A')}) | "

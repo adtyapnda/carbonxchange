@@ -5,6 +5,8 @@ import Marketplace from './pages/Marketplace';
 import CreditDetail from './pages/CreditDetail';
 import Cart from './pages/Cart';
 import Verify from './pages/Verify';
+import Monitor from './pages/Monitor';
+import ListCredits from './pages/ListCredits';
 import { healthCheck } from './api/client';
 
 export default function App() {
@@ -29,6 +31,8 @@ export default function App() {
         <Route path="/credit/:id" element={<CreditDetail />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/verify" element={<Verify />} />
+        <Route path="/monitor" element={<Monitor />} />
+        <Route path="/list" element={<ListCredits />} />
       </Routes>
 
       <footer style={{

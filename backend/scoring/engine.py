@@ -49,6 +49,9 @@ def score_document(result: DocumentResult | None) -> float:
     if not result:
         return 50.0
 
+    if result.details and "No document text" in result.details:
+        return 40.0
+
     score = 100.0
     score -= result.greenwashing_score * 40
 
@@ -67,7 +70,7 @@ def score_document(result: DocumentResult | None) -> float:
 
 def score_news(result: NewsResult | None) -> float:
     if not result:
-        return 75.0
+        return 60.0
 
     score = 100.0
 
@@ -121,10 +124,13 @@ def score_ndvi(ndvi: NDVIInput | None) -> float:
     if not ndvi:
         return 50.0
 
-    score = 80.0
+    if ndvi.mean_ndvi is not None and ndvi.mean_ndvi < 0.1:
+        return max(0, 10 + (ndvi.mean_ndvi * 100))
+
+    score = 70.0
 
     if ndvi.anomaly_detected:
-        score -= 30
+        score -= 25
 
     if ndvi.ndvi_trend == "decreasing":
         score -= 20
@@ -135,9 +141,11 @@ def score_ndvi(ndvi: NDVIInput | None) -> float:
 
     if ndvi.mean_ndvi is not None:
         if ndvi.mean_ndvi < 0.2:
-            score -= 15
+            score -= 25
+        elif ndvi.mean_ndvi < 0.4:
+            score -= 10
         elif ndvi.mean_ndvi > 0.6:
-            score += 10
+            score += 15
 
     if ndvi.confidence is not None:
         score = score * ndvi.confidence + 50 * (1 - ndvi.confidence)
@@ -301,6 +309,14 @@ def calculate_credibility(
 
     if critical_overrides and final_score > 45:
         final_score = min(final_score, 45)
+
+    if geo_score < 30 and has_ndvi and ndvi_score < 20:
+        final_score = min(final_score, 35)
+        all_red_flags.append("Physical evidence failure: both geospatial and satellite data contradict project claims")
+    elif has_ndvi and ndvi_score < 15:
+        final_score = min(final_score, 45)
+        if "Satellite NDVI shows no/minimal vegetation" not in " ".join(all_red_flags):
+            all_red_flags.append("Satellite NDVI shows no/minimal vegetation at project coordinates")
 
     verdict = determine_verdict(final_score)
 

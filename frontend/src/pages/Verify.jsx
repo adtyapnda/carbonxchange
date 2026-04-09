@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import ProjectForm from '../components/ProjectForm';
 import Report from '../components/Report';
 import VerificationLoader from '../components/VerificationLoader';
-import { verifyProject, healthCheck } from '../api/client';
+import { verifyProject, healthCheck, addToMonitoring } from '../api/client';
 import SAMPLE_PROJECTS from '../data/samples';
 import LISTINGS from '../data/listings';
 
@@ -27,6 +27,9 @@ export default function Verify() {
   const [backendOnline, setBackendOnline] = useState(null);
   const [activeTab, setActiveTab] = useState('form');
   const [lastProjectData, setLastProjectData] = useState(null);
+  const [monitorAdded, setMonitorAdded] = useState(false);
+  const [duration, setDuration] = useState(null);
+  const [transitioning, setTransitioning] = useState(false);
   const [searchParams] = useSearchParams();
 
   useEffect(() => {
@@ -39,14 +42,23 @@ export default function Verify() {
     setLoading(true);
     setError('');
     setReport(null);
+    setDuration(null);
     setLastProjectData(projectData);
+    setMonitorAdded(false);
+    const startTime = Date.now();
     try {
       const result = await verifyProject(projectData);
-      setReport(result);
-      setActiveTab('report');
+      const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+      setDuration(elapsed);
+      setTransitioning(true);
+      setTimeout(() => {
+        setReport(result);
+        setActiveTab('report');
+        setLoading(false);
+        setTransitioning(false);
+      }, 600);
     } catch (err) {
       setError(err.message);
-    } finally {
       setLoading(false);
     }
   };
@@ -131,25 +143,50 @@ export default function Verify() {
         </div>
 
         {loading && lastProjectData && (
-          <div style={{ marginBottom: '24px' }}>
+          <div style={{
+            marginBottom: '24px',
+            opacity: transitioning ? 0 : 1,
+            transform: transitioning ? 'translateY(-10px)' : 'translateY(0)',
+            transition: 'opacity 0.5s, transform 0.5s',
+          }}>
             <VerificationLoader projectData={lastProjectData} />
           </div>
         )}
 
         {!loading && activeTab === 'report' && report && (
           <div style={{ marginBottom: '24px' }}>
-            <Report report={report} projectData={lastProjectData} />
-            <button
-              onClick={() => setActiveTab('form')}
-              style={{
-                marginTop: '16px', padding: '10px 20px', borderRadius: '4px',
-                border: `1px solid ${C.border}`, backgroundColor: '#fff',
-                color: C.text, fontSize: '14px', fontWeight: 600,
-                fontFamily: 'Inter, sans-serif', cursor: 'pointer',
-              }}
-            >
-              New Verification
-            </button>
+            <Report report={report} projectData={lastProjectData} duration={duration} />
+            <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
+              <button
+                onClick={() => setActiveTab('form')}
+                style={{
+                  padding: '10px 20px', borderRadius: '4px',
+                  border: `1px solid ${C.border}`, backgroundColor: '#fff',
+                  color: C.text, fontSize: '14px', fontWeight: 600,
+                  fontFamily: 'Inter, sans-serif', cursor: 'pointer',
+                }}
+              >
+                New Verification
+              </button>
+              <button
+                onClick={async () => {
+                  try {
+                    await addToMonitoring({ ...lastProjectData, initial_report: report });
+                    setMonitorAdded(true);
+                  } catch (e) { console.error(e); }
+                }}
+                disabled={monitorAdded}
+                style={{
+                  padding: '10px 20px', borderRadius: '4px', border: 'none',
+                  backgroundColor: monitorAdded ? C.accentBg : C.navy,
+                  color: monitorAdded ? C.accent : '#fff',
+                  fontSize: '14px', fontWeight: 600,
+                  fontFamily: 'Inter, sans-serif', cursor: monitorAdded ? 'default' : 'pointer',
+                }}
+              >
+                {monitorAdded ? 'Added to Monitoring' : 'Add to Monitoring'}
+              </button>
+            </div>
           </div>
         )}
 

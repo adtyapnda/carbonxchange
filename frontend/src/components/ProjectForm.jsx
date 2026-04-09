@@ -103,6 +103,13 @@ export default function ProjectForm({ onSubmit, loading, prefill }) {
     marginBottom: '16px',
   };
 
+  const hintStyle = {
+    fontSize: '11px',
+    color: '#9ca3af',
+    marginTop: '4px',
+    fontStyle: 'italic',
+  };
+
   return (
     <form onSubmit={handleSubmit}>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
@@ -116,6 +123,7 @@ export default function ProjectForm({ onSubmit, loading, prefill }) {
             placeholder="e.g., Kariba REDD+ Project"
             required
           />
+          <div style={hintStyle}>Used by L1 Registry Search + L3 News Scan</div>
         </div>
 
         <div style={fieldGroup}>
@@ -127,6 +135,7 @@ export default function ProjectForm({ onSubmit, loading, prefill }) {
             onChange={handleChange}
             placeholder="e.g., VCS-902"
           />
+          <div style={hintStyle}>L1 — Exact lookup on Verra, Gold Standard, ACR</div>
         </div>
 
         <div style={fieldGroup}>
@@ -138,6 +147,7 @@ export default function ProjectForm({ onSubmit, loading, prefill }) {
             onChange={handleChange}
             placeholder="e.g., South Pole Group"
           />
+          <div style={hintStyle}>L3 — Searched for fraud, lawsuits, controversies</div>
         </div>
 
         <div style={fieldGroup}>
@@ -153,6 +163,7 @@ export default function ProjectForm({ onSubmit, loading, prefill }) {
               <option key={t} value={t}>{t}</option>
             ))}
           </select>
+          <div style={hintStyle}>L4 Geospatial + L5 NDVI — Expected land use & vegetation</div>
         </div>
 
         <div style={fieldGroup}>
@@ -165,6 +176,7 @@ export default function ProjectForm({ onSubmit, loading, prefill }) {
             onChange={handleChange}
             placeholder="e.g., 500000"
           />
+          <div style={hintStyle}>L1 double-counting check + L2 document math validation</div>
         </div>
 
         <div style={fieldGroup}>
@@ -178,6 +190,7 @@ export default function ProjectForm({ onSubmit, loading, prefill }) {
             onChange={handleChange}
             placeholder="e.g., -16.0"
           />
+          <div style={hintStyle}>L4 Geospatial + L5 Sentinel-2 satellite query</div>
         </div>
 
         <div style={fieldGroup}>
@@ -191,6 +204,7 @@ export default function ProjectForm({ onSubmit, loading, prefill }) {
             onChange={handleChange}
             placeholder="e.g., 28.0"
           />
+          <div style={hintStyle}>L4 Geospatial + L5 Sentinel-2 satellite query</div>
         </div>
 
         <div style={fieldGroup}>
@@ -202,6 +216,7 @@ export default function ProjectForm({ onSubmit, loading, prefill }) {
             onChange={handleChange}
             placeholder="e.g., Zimbabwe"
           />
+          <div style={hintStyle}>L4 — Cross-referenced with reverse geocoding</div>
         </div>
 
         <div style={fieldGroup}>
@@ -213,6 +228,7 @@ export default function ProjectForm({ onSubmit, loading, prefill }) {
             onChange={handleChange}
             placeholder="e.g., VM0009"
           />
+          <div style={hintStyle}>L2 — Checked against document text for adherence</div>
         </div>
       </div>
 

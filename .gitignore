@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.env
+node_modules/
+dist/
+.vite/
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+# GEE service account key — NEVER commit
+gee-key.json
+*-key.json
+*.pem
+.claude/
